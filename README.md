@@ -52,3 +52,36 @@ To use the sample sizes of the paper (ignore 1000 trips, sample 5000, 80,000 ste
 BASELINE_PAPER_SIZES=1 python experiment-runner/experiment-runner/ UPISAS/experiment_runner_configs/RunnerConfig_crowdnav_baseline.py
 ```
 On macOS a run can crash at its first request. Setting `no_proxy='*'` before the command fixes that.
+
+
+### Code Challenge 2 (CC2Strategy)
+
+#### Files
+- `UPISAS/strategies/cc2_strategy.py`: the strategy, class `CC2Strategy`
+- `UPISAS/exemplars/crowdnav.py`: CrowdNav through its HTTP API at `http://localhost:8080`. It does not create or start any container.
+- `run_challenge.py`: the MAPE loop. It stops at step 10,000.
+
+#### What the strategy does
+About once per second the loop reads `total_car_counter` under `configs` and picks the row for that car band:
+
+| band | `freshness_cut_off_value` | `edge_average_influence` | `max_speed_and_length_factor` | `re_route_every_ticks` | `route_random_sigma` |
+|---|---|---|---|---|---|
+| 500 cars or fewer | 2000 | 200 | 1.27 | 29 | 0.21 |
+| 501 to 949 cars | 1800 | 97 | 1.26 | 31 | 0.24 |
+| 950 cars or more | 1559 | 147 | 2.2 | 29 | 0.38 |
+
+The other three router knobs keep the values of the strategy's first usable reading of the run (step 20 or later). Every command holds all nine knobs, and `total_car_counter` is copied from the newest reading, so we never change it. A row change waits at least 300 ticks after the previous one. If `configs` differ from the row (a lost command or a changed knob), the row is sent again. If the step number drops, the strategy starts over.
+
+#### How to run
+Requirements are the same as for Code Challenge 1: Python 3.9 with `pip install -r requirements.txt`, and CrowdNav set up as in Code Challenge 1, Part 1, with CrowdNav's default `knobs.json` (exploration 0.0, re-routing 60). The strategy keeps exploration and the two other router knobs it does not set at their start values.
+
+In a terminal, restart CrowdNav and right away, from the repository root, start the loop:
+```
+docker restart crowdnav
+python run_challenge.py
+```
+
+Restart CrowdNav first and start the script right after. The script joins the run that is going, and every tick before its first command runs on CrowdNav's default. If the script is started first, it waits at most 120 s for a new run. If CrowdNav is not restarted within that time and the monitor still shows a finished run past step 10,000, the script stops at once and sends nothing.
+
+#### Local tests
+On 12 test scenarios of our own (local runs, 5 runs per strategy), the mean over the runs of the whole-run median trip overhead was lower than the course baseline's in 9 of 12 scenarios, with an average difference of 0.031 over all 12. Over all 19 scenarios we ran with this table (3 to 10 runs per strategy and scenario, including the course's known test scenario), it was lower in 14 of 19, by about 0.024 on average. The differences are small, and the hidden scenarios may behave differently.
