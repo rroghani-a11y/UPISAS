@@ -2,6 +2,30 @@ import math
 import time
 
 from UPISAS.strategy import Strategy
+import requests
+import UPISAS
+import UPISAS.strategy as base_strategy
+
+REQUEST_TIMEOUT = 10   # seconds, so a stuck server cannot freeze the loop
+
+
+class TimeoutRequests:
+    # the same requests calls that UPISAS makes, with a timeout added
+    exceptions = requests.exceptions
+
+    @staticmethod
+    def get(*args, **kwargs):
+        kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+        return requests.get(*args, **kwargs)
+
+    @staticmethod
+    def put(*args, **kwargs):
+        kwargs.setdefault("timeout", REQUEST_TIMEOUT)
+        return requests.put(*args, **kwargs)
+
+
+UPISAS.requests = TimeoutRequests          # used by GET (monitor)
+base_strategy.requests = TimeoutRequests   # used by PUT (execute)
 
 # the eight router knobs, the ninth knob total_car_counter belongs to the scenario
 ROUTER_KNOBS = ["exploration_percentage", "re_route_every_ticks", "route_random_sigma",
@@ -104,6 +128,7 @@ class CC2Strategy(Strategy):
         # start knobs with the row of the band on top
         new = dict(self.start_knobs)
         new.update(self.t["rows"][self.band])
+        new["exploration_percentage"] = 0.0   # do not keep a bad start value
         new["re_route_every_ticks"] = int(round(float(new["re_route_every_ticks"])))
         self.target = new
 
