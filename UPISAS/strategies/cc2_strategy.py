@@ -47,7 +47,7 @@ TABLE = {
     "rows": {
         "light": {"freshness_cut_off_value": 2000, "edge_average_influence": 200, "max_speed_and_length_factor": 1.27, "re_route_every_ticks": 29, "route_random_sigma": 0.21},
         "middle": {"freshness_cut_off_value": 1800, "edge_average_influence": 97, "max_speed_and_length_factor": 1.26, "re_route_every_ticks": 31, "route_random_sigma": 0.24},
-        "heavy": {"freshness_cut_off_value": 1559, "edge_average_influence": 147, "max_speed_and_length_factor": 2.2, "re_route_every_ticks": 29, "route_random_sigma": 0.38},
+        "heavy": {"freshness_cut_off_value": 4520, "edge_average_influence": 375, "max_speed_and_length_factor": 1.03, "re_route_every_ticks": 13, "route_random_sigma": 0.21},
     },
     "bands": {"light_upto": 500, "heavy_from": 950, "hold_ticks": 300},
 }

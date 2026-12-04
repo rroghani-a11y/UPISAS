@@ -68,12 +68,12 @@ About once per second the loop reads `total_car_counter` under `configs` and pic
 |---|---|---|---|---|---|
 | 500 cars or fewer | 2000 | 200 | 1.27 | 29 | 0.21 |
 | 501 to 949 cars | 1800 | 97 | 1.26 | 31 | 0.24 |
-| 950 cars or more | 1559 | 147 | 2.2 | 29 | 0.38 |
+| 950 cars or more | 4520 | 375 | 1.03 | 13 | 0.21 |
 
-The other three router knobs keep the values of the strategy's first usable reading of the run (step 20 or later). Every command holds all nine knobs, and `total_car_counter` is copied from the newest reading, so we never change it. A row change waits at least 300 ticks after the previous one. If `configs` differ from the row (a lost command or a changed knob), the row is sent again. If the step number drops, the strategy starts over.
+`exploration_percentage` is always sent as 0.0, so a bad start value does not carry over. The two other router knobs the table does not set keep the values of the strategy's first usable reading of the run (step 20 or later). Every command holds all nine knobs, and `total_car_counter` is copied from the newest reading, so we never change it. A row change waits at least 300 ticks after the previous one. If `configs` differ from the row (a lost command or a changed knob), the row is sent again. If the step number drops, the strategy starts over. Every GET and PUT request has a 10 s timeout, so a server that stops answering cannot freeze the loop. A reading that fails is tried again in the next round, and a command that fails is sent again if `configs` still differ from the row.
 
 #### How to run
-Requirements are the same as for Code Challenge 1: Python 3.9 with `pip install -r requirements.txt`, and CrowdNav set up as in Code Challenge 1, Part 1, with CrowdNav's default `knobs.json` (exploration 0.0, re-routing 60). The strategy keeps exploration and the two other router knobs it does not set at their start values.
+Requirements are the same as for Code Challenge 1: Python 3.9 with `pip install -r requirements.txt`, and CrowdNav set up as in Code Challenge 1, Part 1, with CrowdNav's default `knobs.json` (exploration 0.0, re-routing 60). The strategy sends exploration 0.0 and keeps the two other router knobs it does not set at their start values.
 
 In a terminal, restart CrowdNav and right away, from the repository root, start the loop:
 ```
@@ -83,5 +83,7 @@ python run_challenge.py
 
 Restart CrowdNav first and start the script right after. The script joins the run that is going, and every tick before its first command runs on CrowdNav's default. If the script is started first, it waits at most 120 s for a new run. If CrowdNav is not restarted within that time and the monitor still shows a finished run past step 10,000, the script stops at once and sends nothing.
 
-#### Local tests
-On 12 test scenarios of our own (local runs, 5 runs per strategy), the mean over the runs of the whole-run median trip overhead was lower than the course baseline's in 9 of 12 scenarios, with an average difference of 0.031 over all 12. Over all 19 scenarios we ran with this table (3 to 10 runs per strategy and scenario, including the course's known test scenario), it was lower in 14 of 19, by about 0.024 on average. The differences are small, and the hidden scenarios may behave differently.
+#### Our test runs
+Most of our test runs used an earlier version of this table that had another row for 950 cars or more (1559, 147, 2.2, 29, 0.38). The light and middle rows and the limits were the same. With that earlier version, on 12 test scenarios of our own (5 runs per strategy), the mean over the runs of the whole-run median trip overhead was lower than the course baseline's in 9 of 12 scenarios, with an average difference of 0.031 over all 12. Over all 19 scenarios we ran with that version (3 to 16 runs per strategy and scenario, including the course's known test scenario), it was lower in 14 of 19, by about 0.024 on average.
+
+In a separate set of 19 heavy-traffic scenarios of our own, different from the 19 above (5 runs per strategy), the table with the current heavy row was lower than the course baseline in 16 of 19 scenarios and the earlier version in 13 of 19, again by the mean over the runs of the whole-run median. On those scenarios the current heavy row gave a whole-run median about 0.02 lower than the earlier one on average, while the slowest trips got somewhat slower when roads were slowed. On 40 other heavy-traffic scenarios with three or four groups of junctions slowed early (2 runs per strategy), the current heavy row showed no gain in the whole-run median, and its mean and slowest trips were clearly worse. On 40 further scenarios of our own with light, middle and heavy traffic (5 runs per strategy), the current table was lower than the course baseline in 37 of 40, by about 0.03 on average. It was clearly lower in light and middle traffic and about level in heavy traffic with three or four groups of junctions slowed. The differences are small, and the hidden scenarios may behave differently.
