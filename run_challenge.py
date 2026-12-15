@@ -1,7 +1,7 @@
 import time
 
 from UPISAS.exemplars.crowdnav import CrowdNav
-from UPISAS.strategies.cc2_strategy import CC2Strategy
+from UPISAS.strategies.cc3_strategy import CC3Strategy
 
 LAST_STEP = 10000      # one run is 10,000 simulation steps
 PAUSE_SECONDS = 1      # time between two rounds of the loop
@@ -11,7 +11,7 @@ if __name__ == "__main__":
     exemplar = CrowdNav()
     exemplar.start_run()
 
-    strategy = CC2Strategy(exemplar)
+    strategy = CC3Strategy(exemplar)
     last_seen_step, last_move = None, time.time()
 
     while True:
