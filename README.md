@@ -19,6 +19,7 @@ The table keeps one router configuration for each of three traffic levels. Once 
 | `UPISAS/strategies/table_strategy.py` | our strategy |
 | `UPISAS/strategies/step_strategy.py`, `reactive_strategy.py`, `no_adaptation.py` | what we compare it with |
 | `UPISAS/adaptation_loop.py` | the MAPE-K loop, the same for every strategy |
+| `selection/` | the two regressions that proposed rows, with their training runs |
 | `run_crowdnav.py` | runs our strategy once |
 | `evaluation/experiments.py` | the five experiments of the report |
 | `evaluation/RunnerConfig_crowdnav.py` | the Experiment Runner configuration |
@@ -37,6 +38,19 @@ python figures.py
 ```
 
 The first writes `numbers.md`, and the second writes three PDF files into `figures/`.
+
+## How the rows were found
+
+The rows were found before the evaluation. Two quadratic ridge regressions proposed configurations. Both predict median trip overhead from a row's five parameters. New simulation runs compared the proposals and decided which to keep. Those runs are not part of this branch, and the report gives the results of the tests that followed.
+
+`selection/propose_heavy.py` trains on 336 runs and gives four proposals, including the heavy row. `selection/propose_middle.py` trains on 444 earlier runs and gives two proposals. The middle row lies halfway between the second and the configuration used before. No model produced the light row.
+
+The training runs are in `selection/data/`. The scripts need only `numpy`, not CrowdNav. Run them with:
+
+```sh
+python selection/propose_heavy.py
+python selection/propose_middle.py
+```
 
 ## Run the strategy once
 
