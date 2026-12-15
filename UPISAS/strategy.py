@@ -4,7 +4,7 @@ import pprint
 
 from UPISAS.exceptions import EndpointNotReachable, ServerNotReachable
 from UPISAS.knowledge import Knowledge
-from UPISAS import validate_schema, get_response_for_get_request
+from UPISAS import validate_schema, get_response_for_get_request, REQUEST_TIMEOUT
 import logging
 
 pp = pprint.PrettyPrinter(indent=4)
@@ -40,7 +40,7 @@ class Strategy(ABC):
             if(not self.knowledge.execute_schema): self.get_execute_schema()
             validate_schema(adaptation, self.knowledge.execute_schema)
         url = '/'.join([self.exemplar.base_endpoint, endpoint_suffix])
-        response = requests.put(url, json=adaptation)
+        response = requests.put(url, json=adaptation, timeout=REQUEST_TIMEOUT)
         print("[Execute]\tposted configuration: " + str(adaptation))
         if response.status_code == 404:
             logging.error("Cannot execute adaptation on remote system, check that the execute endpoint exists.")

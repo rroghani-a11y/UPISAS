@@ -4,6 +4,8 @@ import logging
 
 from UPISAS.exceptions import ServerNotReachable, IncompleteJSONSchema
 
+REQUEST_TIMEOUT = 10    # seconds, so a server that stops answering cannot freeze the loop
+
 pull_image_tasks = {}
 
 
@@ -25,7 +27,7 @@ def show_progress(line, progress):
 def get_response_for_get_request(url):
     try:
         logging.info("GET request to " + str(url))
-        response = requests.get(url)
+        response = requests.get(url, timeout=REQUEST_TIMEOUT)
         return response
     except requests.exceptions.ConnectionError as e:
         logging.error(e)

@@ -1,39 +1,39 @@
+# CrowdNav, reached through its HTTP interface.
 import time
 
 import requests
 
 from UPISAS.exemplar import Exemplar
 
-LAST_STEP = 10000     # a run we follow must start below this step
-MAX_WAIT = 120        # seconds, after that we stop waiting and let the loop decide
+LAST_TICK = 10000    # a run ends here
+MAX_WAIT = 120       # seconds
 
 
-# CrowdNav, reached through its HTTP API.
-# The three CrowdNav containers are started with docker compose,
-# so this class does not create or start any container.
 class CrowdNav(Exemplar):
-    def __init__(self):
-        # no super().__init__() here, because that would create a new container
-        self.base_endpoint = "http://localhost:8080"
+
+    def __init__(self, base_endpoint="http://localhost:8080"):
+        # No super().__init__(), it would create a container and CrowdNav has its own
+        self.base_endpoint = base_endpoint
         self.exemplar_container = None
 
-    # Wait until the simulation publishes data of a running run.
-    # Right after "docker restart crowdnav" the API still shows the last
-    # message of the old run. So we wait until the step number goes up,
-    # and it has to be below 10,000, otherwise it is still the old run.
+    # Wait until a new run is going, the monitor first still shows the old one
     def start_run(self):
-        last_step = None
+        last_tick = None
         started = time.time()
         while time.time() - started < MAX_WAIT:
-            try:
-                data = requests.get(self.base_endpoint + "/monitor/", timeout=10).json()
-                step = data["car_stats"]["step"]
-            except Exception:
-                # API not up yet, or no data yet (null)
-                step = None
-            if step is not None:
-                if last_step is not None and last_step < step < LAST_STEP:
-                    return
-                last_step = step
-            time.sleep(1)
-        print("[CrowdNav] no new run seen after", MAX_WAIT, "s, starting anyway")
+            tick = self.read_tick()
+            if tick is not None:
+                if last_tick is not None and last_tick < tick < LAST_TICK:
+                    return True
+                last_tick = tick
+            time.sleep(0.5)
+        print("[CrowdNav] no new run seen after", MAX_WAIT, "s")
+        return False
+
+    # Tick of the newest reading, None when there is no reading yet
+    def read_tick(self):
+        try:
+            data = requests.get(self.base_endpoint + "/monitor", timeout=10).json()
+            return data["car_stats"]["step"]
+        except (requests.RequestException, ValueError, KeyError, TypeError):
+            return None
