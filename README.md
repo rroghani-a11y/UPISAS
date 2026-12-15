@@ -92,3 +92,5 @@ The reported runs were made on rented servers with longer versions of these file
 ## Reading the data
 
 The files in `data/` have one row per run. Only the two `example_runs` files are different, they hold the readings and commands behind the figure with two scenarios. `median`, `mean` and `p90` are the median, mean and 90th percentile of the trip overhead. `ours` is the table strategy, while `light_only`, `middle_only` and `heavy_only` keep one row for the whole run. A run with status `error` means the simulation stopped, and it was repeated once (column `attempt`). `ours_variant` in `middle_row.csv` and `reactive` in `switching_test.csv` are not used in the report.
+
+The folder covers the five experiments. Some smaller tests of the report have no data here. These are the comparisons of single rows before the evaluation, the repair test, the test in very heavy traffic, the attempts with other mechanisms and the split by the start of a trip.
