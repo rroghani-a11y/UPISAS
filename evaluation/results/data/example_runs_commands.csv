@@ -1,0 +1,9 @@
+scenario,tick,cars_read,configuration,applied_at_tick
+main_005,27,750,middle,60
+main_005,4221,400,light,4263
+main_005,4932,700,middle,4963
+main_005,6799,1100,heavy,6819
+main_005,7389,650,middle,7419
+main_012,29,750,middle,59
+main_012,2684,1150,heavy,2702
+main_012,3470,750,middle,3499
